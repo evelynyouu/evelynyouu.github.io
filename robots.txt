@@ -1,0 +1,5 @@
+# Crawling is allowed on purpose: the pages carry a noindex meta tag, and a
+# crawler has to be able to fetch a page to see it. Blocking here would hide
+# the noindex and the URL could still end up listed.
+User-agent: *
+Allow: /
