@@ -98,20 +98,23 @@ body.locked{overflow:hidden}
 #hero{position:relative;height:100svh;min-height:580px;overflow:hidden;background:#A6D7EC}
 #pond{position:absolute;inset:0;width:100%;height:100%;display:block;
   image-rendering:pixelated;image-rendering:crisp-edges}
-#hero .mid{position:absolute;left:0;right:0;top:9%;z-index:3;text-align:center;padding:0 24px}
-#hero h1{font-family:var(--f-chunk);font-weight:700;font-size:clamp(44px,9.5vw,96px);
-  line-height:1.02;letter-spacing:.02em;color:#FFC6D9;
+#hero .mid{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:52px 24px 72px}
+#hero h1{font-family:var(--f-chunk);font-weight:700;font-size:clamp(40px,min(9.5vw,12.5svh),96px);
+  line-height:1.02;letter-spacing:.02em;padding-left:.02em;color:#FFC6D9;
   text-shadow:4px 0 0 #EE9BBA,-4px 0 0 #EE9BBA,0 4px 0 #EE9BBA,0 -4px 0 #EE9BBA,
     4px 4px 0 #EE9BBA,-4px 4px 0 #EE9BBA,4px -4px 0 #EE9BBA,-4px -4px 0 #EE9BBA,
     0 9px 0 rgba(216,130,162,.28)}
 #hero h1 .pink{color:#FFC6D9}
 #hero .tag{margin-top:22px;font-family:var(--f-round);font-weight:700;
-  font-size:clamp(21px,3.1vw,34px);line-height:1.2;color:#1B3A26;
+  font-size:clamp(17px,min(3.1vw,4.4svh),34px);line-height:1.25;color:#1B3A26;
+  max-width:100%;text-wrap:balance;
   -webkit-text-stroke:5px #FFFFFF;paint-order:stroke fill;
   letter-spacing:.012em;word-spacing:.1em;
   text-shadow:0 3px 0 rgba(255,255,255,.95),0 0 14px rgba(255,255,255,.85)}
 #hero .tag b{font-weight:700;color:#1B3A26}
-#hero .tag .at{font-weight:600;color:#3E6248;margin:0 .3em}
+#hero .tag .nw{white-space:nowrap}
+#hero .tag .at{font-weight:600;color:#3E6248;margin-right:.3em}
 #hero .cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;
   font-family:var(--f-px);font-size:9px;letter-spacing:.14em;color:#1F3A26;
   text-shadow:0 1px 0 rgba(255,255,255,.7);
@@ -304,7 +307,7 @@ footer .yr{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-4)}
   <div class="fade"></div>
   <div class="mid">
     <h1>EVELYN<br><span class="pink">YOU</span></h1>
-    <p class="tag"><b>CS + Applied Math</b><span class="at">at</span>UC Berkeley</p>
+    <p class="tag"><b class="nw">CS + Applied Math</b> <span class="nw"><span class="at">at</span>UC Berkeley</span></p>
   </div>
   <div class="cue"><span>SCROLL</span><i></i></div>
 </section>
@@ -431,7 +434,6 @@ footer .yr{font-family:var(--f-mono);font-size:10.5px;color:var(--ink-4)}
       <div class="c-lks">
         <a href="https://github.com/evelynyouu" target="_blank" rel="noopener">github &nearr;</a>
         <a href="https://www.linkedin.com/in/evelynyouu/" target="_blank" rel="noopener">linkedin &nearr;</a>
-        <a href="evelyn-you-cv.pdf" target="_blank" rel="noopener">cv &nearr;</a>
       </div>
       <canvas class="dogs" id="dogs" aria-hidden="true"></canvas>
     </div>
@@ -1102,7 +1104,11 @@ function PixelPond(canvas,{anim=true,sh=180}={}){
   function build(){
     const r=canvas.getBoundingClientRect();
     if(!r.width||!r.height)return false;
-    SW=Math.max(200,Math.min(520,Math.round(SH*r.width/r.height)));
+    // keep the art's pixels square: landscape widens the scene, portrait
+    // makes it taller instead of stretching 180 rows down a phone screen
+    const ar=r.width/r.height;
+    SW=Math.max(160,Math.min(520,Math.round(sh*ar)));
+    SH=Math.max(sh,Math.round(SW/ar));
     canvas.width=SW; canvas.height=SH;
     buf.width=SW; buf.height=SH;
     sky.width=SW; sky.height=SH;
@@ -1273,7 +1279,7 @@ function runPond(canvas,{animate=true,sh=180}={}){
   let puff=null;
   let st=ST.IDLE, t=0, dur=1.1, idx=0, from=null, to=null;
   let blink=0, blinkIn=2.5, fly=null, glint=0, off=false;
-  const pads=S.pads;
+  let pads=S.pads;
   let padsByY=S.padsByY;
   let fx=pads[0].x, fy=pads[0].y-7;
 
@@ -1406,7 +1412,17 @@ function runPond(canvas,{animate=true,sh=180}={}){
     }
   }
 
-  if(!animate||REDUCED){ draw(0); return S; }
+  const still=!animate||REDUCED;
+  let rz, lastW=canvas.clientWidth, lastH=canvas.clientHeight;
+  const onResize=()=>{clearTimeout(rz);rz=setTimeout(()=>{
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    if(w===lastW&&h===lastH) return; lastW=w; lastH=h;
+    if(S.build()){ pads=S.pads; padsByY=S.padsByY; fly=null; puff=null; ripples.length=0; idx=0; off=false; planCrossing(); const s0=seat(0); fx=s0.x; fy=s0.y; enterIdle();
+      if(still) draw(0); }
+  },220);};
+  if(window.ResizeObserver) new ResizeObserver(onResize).observe(canvas);
+  else addEventListener("resize",onResize);
+  if(still){ draw(0); return S; }
   let last=0, acc=0;
   function frame(ts){
     S.setRaf(requestAnimationFrame(frame));
@@ -1415,9 +1431,6 @@ function runPond(canvas,{animate=true,sh=180}={}){
     step(d,ts/1000); draw(ts/1000);
   }
   S.setRaf(requestAnimationFrame(ts=>{last=ts;frame(ts);}));
-  let rz; addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{
-    if(S.build()){ padsByY=S.padsByY; ripples.length=0; idx=0; off=false; planCrossing(); const s0=seat(0); fx=s0.x; fy=s0.y; enterIdle(); }
-  },220);});
   return S;
 }
 /* =====================================================================
