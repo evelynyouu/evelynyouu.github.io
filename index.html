@@ -156,6 +156,11 @@ main{max-width:var(--col);margin:0 auto;padding:0 24px}
   border:1px solid var(--line);padding:20px 20px 52px;min-height:214px;display:flex;align-items:flex-start}
 .face.front{position:absolute;inset:0;overflow:hidden;background:#9FA35C;
   box-shadow:0 1px 2px rgba(80,72,52,.08)}
+/* top-left and bottom-right cards stay pink, the other two are olive */
+.projects>.proj:first-of-type .face.front,.projects>.proj:last-of-type .face.front{background:var(--pink-2)}
+.projects>.proj:first-of-type .front-bot h3,.projects>.proj:last-of-type .front-bot h3{
+  text-shadow:0 2px 0 rgba(96,28,56,.6),0 0 18px rgba(104,24,58,.5)}
+.projects>.proj:first-of-type .front-tag,.projects>.proj:last-of-type .front-tag{background:rgba(140,42,82,.52)}
 .face.front canvas.glyph{position:absolute;inset:0;width:100%;height:100%;display:block}
 .front-bot{position:absolute;left:20px;right:20px;bottom:13px;z-index:2;
   display:flex;align-items:baseline;gap:11px;flex-wrap:wrap;line-height:1.2}
